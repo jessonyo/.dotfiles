@@ -5,6 +5,10 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+# Keep PATH entries unique so re-sourcing this file or nesting shells doesn't add duplicates.
+# Both names are needed: -U on `path` alone doesn't dedupe `export PATH=...` assignments.
+typeset -U PATH path
+
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 
@@ -118,8 +122,8 @@ source $ZSH/oh-my-zsh.sh
 # Environment Variables
 if [ -d "$HOME/local" ] ; then
 	export PATH="$HOME/local/nvim/bin:$PATH"
-	export PATH="$HOME/.local/bin:$PATH"
 fi
+export PATH="$HOME/.local/bin:$PATH"
 
 # Editor
 export EDITOR=vim
