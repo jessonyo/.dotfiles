@@ -62,6 +62,14 @@ require("lazy").setup({
     },
 
     { "nvim-lualine/lualine.nvim" },
-    { "lewis6991/gitsigns.nvim" },
+    {
+        "lewis6991/gitsigns.nvim",
+        event = { "BufReadPre", "BufNewFile" },
+        opts = { current_line_blame = true },
+        keys = {
+            { "<leader>gb", "<cmd>Gitsigns blame_line<cr>", desc = "Blame line" },
+            { "<leader>gB", "<cmd>Gitsigns blame<cr>", desc = "Blame file" },
+        },
+    },
     { "pmizio/typescript-tools.nvim" },
 })
