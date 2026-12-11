@@ -36,6 +36,35 @@ vim.api.nvim_create_autocmd('LspAttach', {
         vim.keymap.set('n', '<F2>', '<cmd>lua vim.lsp.buf.rename()<cr>', opts)
         vim.keymap.set({'n', 'x'}, '<F3>', '<cmd>lua vim.lsp.buf.format({async = true})<cr>', opts)
         vim.keymap.set('n', '<F4>', '<cmd>lua vim.lsp.buf.code_action()<cr>', opts)
+
+        -- Inlay hints: show inferred types (e.g. `x: i32`) inline, like VS Code.
+        local client = vim.lsp.get_client_by_id(event.data.client_id)
+        if client and client:supports_method('textDocument/inlayHint') then
+            vim.lsp.inlay_hint.enable(true, {bufnr = event.buf})
+            vim.keymap.set('n', '<leader>ih', function()
+                vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({bufnr = event.buf}), {bufnr = event.buf})
+            end, {buffer = event.buf, desc = 'Toggle inlay hints'})
+        end
+    end,
+})
+
+-- rust-analyzer answers the first inlay-hint request with nothing while it is still
+-- indexing the project, and Neovim doesn't ask again. When a server finishes a progress
+-- task (e.g. "Indexing"), re-request hints for its buffers that still have none.
+vim.api.nvim_create_autocmd('LspProgress', {
+    pattern = 'end',
+    desc = 'Refresh empty inlay hints after LSP finishes loading',
+    callback = function(event)
+        local client = vim.lsp.get_client_by_id(event.data.client_id)
+        if not client then return end
+        for bufnr in pairs(client.attached_buffers) do
+            if vim.api.nvim_buf_is_loaded(bufnr)
+                and vim.lsp.inlay_hint.is_enabled({bufnr = bufnr})
+                and #vim.lsp.inlay_hint.get({bufnr = bufnr}) == 0 then
+                vim.lsp.inlay_hint.enable(false, {bufnr = bufnr})
+                vim.lsp.inlay_hint.enable(true, {bufnr = bufnr})
+            end
+        end
     end,
 })
 
