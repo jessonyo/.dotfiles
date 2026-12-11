@@ -42,6 +42,11 @@ require("lazy").setup({
 
     { "neovim/nvim-lspconfig" },
     {
+        "mrjones2014/codesettings.nvim",
+        -- Only its settings loader is used; these hooks would also reconfigure jsonls and lua_ls.
+        opts = { jsonls_integration = false, lua_ls_integration = false },
+    },
+    {
         "hrsh7th/nvim-cmp",
         version = "*",
         dependencies = {

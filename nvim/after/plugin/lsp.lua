@@ -77,8 +77,30 @@ vim.lsp.config('lua_ls', {
     }
 })
 
+local rust_default_root_dir = vim.lsp.config.rust_analyzer.root_dir
+
 vim.lsp.config('rust_analyzer', {
     capabilities = capabilities,
+    root_dir = function(bufnr, on_dir)
+        if vim.fn.executable('cargo') == 1 then
+            return rust_default_root_dir(bufnr, on_dir)
+        end
+        -- lspconfig starts nothing without cargo, even for a project that another tool builds.
+        local root = vim.fs.root(vim.api.nvim_buf_get_name(bufnr), { 'rust-project.json', '.git' })
+        if root then
+            on_dir(root)
+        end
+    end,
+    cmd = function(dispatchers, config)
+        local root = config.root_dir
+        require('codesettings')
+            .loader()
+            :root_dir(root)
+            :loader_extensions({ require('codesettings.extensions.vscode')({ root = root }) })
+            :with_local_settings(config.name, config)
+        local server = vim.tbl_get(config.settings, 'rust-analyzer', 'server', 'path') or 'rust-analyzer'
+        return vim.lsp.rpc.start({ server }, dispatchers, { cwd = root })
+    end,
 })
 
 vim.lsp.config('ts_ls', {
