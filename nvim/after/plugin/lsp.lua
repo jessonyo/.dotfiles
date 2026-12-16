@@ -1,6 +1,10 @@
 -- Reserve a space in the gutter
 vim.opt.signcolumn = 'yes'
 
+-- Show each diagnostic's message at the end of its line. Since Neovim 0.11 the
+-- default only marks the line with a sign and an underline.
+vim.diagnostic.config({ virtual_text = true })
+
 local cmp_lsp = require("cmp_nvim_lsp")
 
 local capabilities = vim.tbl_deep_extend("force", {}, vim.lsp.protocol.make_client_capabilities(), cmp_lsp.default_capabilities())
