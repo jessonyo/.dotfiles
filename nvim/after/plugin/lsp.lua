@@ -97,6 +97,9 @@ vim.lsp.config('rust_analyzer', {
             .loader()
             :root_dir(root)
             :loader_extensions({ require('codesettings.extensions.vscode')({ root = root }) })
+            -- `config` is reused when the client restarts. Appending, the default, would
+            -- then duplicate every list an earlier start loaded, such as a command's arguments.
+            :merge_lists('replace')
             :with_local_settings(config.name, config)
         local server = vim.tbl_get(config.settings, 'rust-analyzer', 'server', 'path') or 'rust-analyzer'
         return vim.lsp.rpc.start({ server }, dispatchers, { cwd = root })
