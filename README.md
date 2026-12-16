@@ -33,6 +33,9 @@ These files are sourced/included if present and are not tracked:
 
 - `~/.zshrc.local`: sourced at the end of `.zshrc`
 - `~/.gitconfig.local`: included at the end of `.gitconfig` (put `user.email` here)
+- `~/.local/share/nvim/rust-analyzer.local.lua` should return a function that
+  customizes the client config after Neovim loads the workspace settings.
+  Use `config.root_dir` to scope overrides to a particular workspace.
 
 ### Manual Setup (External Plugins)
 

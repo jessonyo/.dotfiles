@@ -105,6 +105,10 @@ vim.lsp.config('rust_analyzer', {
             -- then duplicate every list an earlier start loaded, such as a command's arguments.
             :merge_lists('replace')
             :with_local_settings(config.name, config)
+        local overrides = vim.fn.stdpath('data') .. '/rust-analyzer.local.lua'
+        if vim.fn.filereadable(overrides) == 1 then
+            dofile(overrides)(config)
+        end
         local server = vim.tbl_get(config.settings, 'rust-analyzer', 'server', 'path') or 'rust-analyzer'
         return vim.lsp.rpc.start({ server }, dispatchers, { cwd = root })
     end,
