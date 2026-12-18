@@ -36,7 +36,11 @@ require("lazy").setup({
         build = ":TSUpdate",
     },
     { "nvim-treesitter/playground", lazy = true },
-    { "theprimeagen/harpoon" },
+    {
+        "theprimeagen/harpoon",
+        branch = "harpoon2",
+        dependencies = { "nvim-lua/plenary.nvim" },
+    },
     { "mbbill/undotree" },
     { "tpope/vim-fugitive" },
 
